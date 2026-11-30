@@ -25,7 +25,7 @@ next to the consumer's `vcpkg.json`:
       "kind": "git",
       "repository": "https://github.com/ntoskrnl7/crtsys",
       "reference": "vcpkg-registry",
-      "baseline": "b125ae8c24005dd43ca003faf25f72d8ebf2297a",
+      "baseline": "bde024caafe7e80f5c6c64ee8c625feb700bb60b",
       "packages": ["crtsys"]
     }
   ]

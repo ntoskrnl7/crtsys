@@ -449,7 +449,7 @@ crtsys requires a Windows desktop static-CRT triplet and an installed WDK.
 
 Published versions are available from the repository's `vcpkg-registry`
 branch. Its current stable baseline is
-`b125ae8c24005dd43ca003faf25f72d8ebf2297a`; see the
+`bde024caafe7e80f5c6c64ee8c625feb700bb60b`; see the
 [vcpkg guide](./vcpkg/README.md) for the manifest configuration. A source
 checkout can instead use the overlay directly:
 

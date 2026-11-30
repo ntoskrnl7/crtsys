@@ -23,7 +23,7 @@ Visual Studio C++ 워크로드와 호환되는 WDK가 필요합니다. 이 포�
       "kind": "git",
       "repository": "https://github.com/ntoskrnl7/crtsys",
       "reference": "vcpkg-registry",
-      "baseline": "b125ae8c24005dd43ca003faf25f72d8ebf2297a",
+      "baseline": "bde024caafe7e80f5c6c64ee8c625feb700bb60b",
       "packages": ["crtsys"]
     }
   ]
