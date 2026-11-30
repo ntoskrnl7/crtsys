@@ -5,7 +5,7 @@ separate from the source branch so vcpkg can consume the standard `ports/` and
 `versions/` registry layout directly.
 
 Add the registry to a consuming repository's `vcpkg-configuration.json`. The
-current stable baseline is `b125ae8c24005dd43ca003faf25f72d8ebf2297a`:
+current stable baseline is `bde024caafe7e80f5c6c64ee8c625feb700bb60b`:
 
 ```json
 {
@@ -14,7 +14,7 @@ current stable baseline is `b125ae8c24005dd43ca003faf25f72d8ebf2297a`:
       "kind": "git",
       "repository": "https://github.com/ntoskrnl7/crtsys",
       "reference": "vcpkg-registry",
-      "baseline": "b125ae8c24005dd43ca003faf25f72d8ebf2297a",
+      "baseline": "bde024caafe7e80f5c6c64ee8c625feb700bb60b",
       "packages": ["crtsys"]
     }
   ]
