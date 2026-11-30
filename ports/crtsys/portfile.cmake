@@ -122,19 +122,25 @@ message(STATUS
     "YOU ACCEPT THEIR TERMS: https://www.nuget.org/packages/${CRTSYS_WDK_NUGET_ID}/${CRTSYS_WDK_NUGET_VERSION}/License"
 )
 
+set(crtsys_patches disable-legacy-ucxxrt.patch)
+if(VERSION VERSION_EQUAL "0.1.42")
+    list(APPEND crtsys_patches downlevel-pool-free.patch)
+endif()
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO ntoskrnl7/crtsys
     REF "v${VERSION}"
-    SHA512 704c877ff4422972bd31c47249548cb67319ea974c24a0e8cbb50b4ca39c69286920230325fd504a46a6b6f1a9d302d72407f9cee70e4f0223a480aa8bdf7c07
+    SHA512 b6fc36df7a67f1ca4f592cb72ddb115f9b57452e9c77b27f734ce353de1e1de50a8a49575bf8b840e09ba5b396d5d87549da52fca3f673e8be505776d7006e7b
     HEAD_REF main
+    PATCHES ${crtsys_patches}
 )
 
 vcpkg_from_github(
     OUT_SOURCE_PATH LDK_SOURCE_PATH
     REPO ntoskrnl7/Ldk
-    REF v0.7.25
-    SHA512 196680723a2a175f2eb084476f52823717e7525dea10a95da62ee28a46f4400db9c65320176e5ce8b646b12f50c4a3281a5dcad6a5726c64a5cded763b020f0f
+    REF v0.7.26
+    SHA512 c6840f094ea59d43d01878fb94b4a4c8e3eca6ebfb84e6f2ff8fde56e7e439f26891ddd1263e6e52a7ffbc8c40a1dfe82210f9403f3f69c9440215dc504444a7
 )
 
 vcpkg_from_github(
@@ -142,13 +148,6 @@ vcpkg_from_github(
     REPO MolecularMatters/raw_pdb
     REF 43cc59b7037238ad84e1d5abe10711a06d998fa0
     SHA512 04c7bd7d82598692069b7e371f90deb316dea450c1bafc1b1f6be06a392b3227c7fd547d24b22e77bc70ebdd13193c01a2f72ba26b6d0acfb14ac1398e1cac40
-)
-
-vcpkg_from_github(
-    OUT_SOURCE_PATH UCXXRT_SOURCE_PATH
-    REPO ntoskrnl7/ucxxrt
-    REF cfb00b2ad3595fa1f89a3b3a665fa742cf5aa1aa
-    SHA512 eaa472ca43457a356cbbb0a802e8119694c12dbacb173bd86b88c0286411b93cd67c07c389cc09ad52221804a2685e80100d61f6b70344c846cc0a04e871cf17
 )
 
 vcpkg_download_distfile(CPM_CMAKE
@@ -179,7 +178,6 @@ vcpkg_cmake_configure(
     OPTIONS
         "-DCRTSYS_LDK_SOURCE_DIR=${LDK_SOURCE_PATH}"
         "-DCRTSYS_RAW_PDB_SOURCE_DIR=${RAW_PDB_SOURCE_PATH}"
-        "-DCRTSYS_UCXXRT_SOURCE_DIR=${UCXXRT_SOURCE_PATH}"
         "-DCPM_SOURCE_CACHE=${CPM_SOURCE_CACHE}"
         "-DCRTSYS_TARGET_ARCHITECTURE=${CRTSYS_TARGET_ARCHITECTURE}"
         "-DCRTSYS_WDK_VERSION=${CRTSYS_WDK_CONTENT_VERSION}"
@@ -246,5 +244,4 @@ vcpkg_install_copyright(FILE_LIST
     "${SOURCE_PATH}/cmake/vendor/findwdk/LICENSE"
     "${LDK_SOURCE_PATH}/LICENSE"
     "${RAW_PDB_SOURCE_PATH}/LICENSE"
-    "${UCXXRT_SOURCE_PATH}/LICENSE"
 )
