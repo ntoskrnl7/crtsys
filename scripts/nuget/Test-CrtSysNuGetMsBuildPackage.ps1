@@ -32,6 +32,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'CrtSysMsQuicHeaderContract.ps1')
 . (Join-Path $PSScriptRoot 'CrtSysWdkBuildTaskContract.ps1')
+. (Join-Path $PSScriptRoot 'CrtSysCoffDirectiveContract.ps1')
 
 function ConvertTo-XmlEscapedText {
   param([Parameter(Mandatory = $true)][string] $Text)
@@ -684,6 +685,7 @@ ntl::status ntl::flt::main(ntl::flt::driver &driver,
 #include <ntl/net/kernel/all>
 #include <ntl/net/kernel/content_codecs>
 #include <ntl/net/kernel/msquic>
+#include <ntl/pool_allocator>
 #include <ntl/wfp/all>
 
 static_assert(ntl::net::native_execution_domain ==
@@ -707,6 +709,11 @@ constexpr auto classify =
 
 ntl::status ntl::main(ntl::driver& driver, const std::wstring&) {
   if (exercise_msquic_link_contract) {
+    // Exercise the Windows 10 2004 allocation path in the linked image.
+    auto buffer = ntl::allocate_pool(64, "NuGt");
+    if (!buffer)
+      return STATUS_INSUFFICIENT_RESOURCES;
+    ntl::free_pool(buffer, "NuGt");
     auto provider = ntl::net::kernel::msquic_provider::try_open({});
     if (!provider)
       return provider.status();
@@ -1676,6 +1683,16 @@ if ($LASTEXITCODE -ne 0) {
 $driverPath = Join-Path $projectDirectory "bin\$Configuration\$targetName.sys"
 if (-not (Test-Path $driverPath)) {
   throw "MSBuild NuGet native consumer driver was not produced: $driverPath"
+}
+
+$dumpbin = Resolve-CrtSysDumpbinExecutable
+$imports = & $dumpbin /nologo /imports:ntoskrnl.exe $driverPath
+if ($LASTEXITCODE -ne 0) {
+  throw "Could not inspect kernel imports in $driverPath."
+}
+$unsupported = $imports | Select-String '\b(ExFreePool2|ZwCreateSemaphore|ZwReleaseSemaphore)$'
+if ($unsupported) {
+  throw "Consumer imports kernel routines unavailable on Windows 10 22H2: $unsupported"
 }
 
 Write-Host "NuGet native MSBuild $DriverModel consumer test passed: $driverPath"

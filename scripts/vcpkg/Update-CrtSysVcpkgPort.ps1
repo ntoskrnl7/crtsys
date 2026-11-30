@@ -69,6 +69,13 @@ function Replace-RequiredPattern {
 }
 
 $manifestContent = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8
+$previousManifest = $manifestContent | ConvertFrom-Json
+if ($previousManifest.'version-semver' -ne $Version -and
+    $previousManifest.PSObject.Properties['port-version']) {
+  # Port revisions apply only to one upstream version.
+  $previousManifest.PSObject.Properties.Remove('port-version')
+  $manifestContent = ($previousManifest | ConvertTo-Json -Depth 20) + [Environment]::NewLine
+}
 $manifestContent = Replace-RequiredPattern `
   -Content $manifestContent `
   -Pattern '"version-semver"\s*:\s*"[^"]+"' `

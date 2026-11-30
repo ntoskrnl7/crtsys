@@ -1,3 +1,4 @@
 # Patch context lines may contain whitespace that represents patched content.
 *.diff -whitespace
 *.patch -whitespace
+vcpkg/ports/crtsys/downlevel-pool-free.patch text eol=lf

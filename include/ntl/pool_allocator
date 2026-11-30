@@ -325,11 +325,8 @@ inline void free_pool_bytes(void *pointer, pool_kind kind, ULONG tag) noexcept {
   if (!validate_raw_pool_irql(kind, "raw pool release"))
     return;
 
-#if NTL_HAS_EX_ALLOCATE_POOL2
-  ExFreePool2(pointer, tag, nullptr, 0);
-#else
+  // Ordinary tagged allocations from both allocator paths use the same free.
   ExFreePoolWithTag(pointer, tag);
-#endif
 }
 
 } // namespace detail

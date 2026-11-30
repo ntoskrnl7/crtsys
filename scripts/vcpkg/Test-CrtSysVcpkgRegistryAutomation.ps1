@@ -33,11 +33,14 @@ foreach ($requiredPath in @(
   }
 }
 
-$currentVersion = [string](& $versionScript)
-if ($currentVersion -notmatch '^(\d+)\.(\d+)\.(\d+)$') {
-  throw "Could not parse current crtsys version: $currentVersion"
+$sourceVersion = [string](& $versionScript)
+if ($sourceVersion -notmatch '^(\d+)\.(\d+)\.(\d+)$') {
+  throw "Could not parse current crtsys version: $sourceVersion"
 }
-$nextVersion = '{0}.{1}.{2}' -f $Matches[1], $Matches[2], ([int]$Matches[3] + 1)
+# The fixture is an empty registry: exercise two new upstream releases, not
+# an existing version whose source port may already carry a port revision.
+$currentVersion = '{0}.{1}.{2}' -f $Matches[1], $Matches[2], ([int]$Matches[3] + 1)
+$nextVersion = '{0}.{1}.{2}' -f $Matches[1], $Matches[2], ([int]$Matches[3] + 2)
 
 Remove-Item -LiteralPath $WorkDirectory -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $WorkDirectory | Out-Null
@@ -176,6 +179,9 @@ $versions = Get-Content -LiteralPath $versionPath -Raw -Encoding UTF8 |
   ConvertFrom-Json
 if ($baseline.default.crtsys.baseline -ne $nextVersion) {
   throw "Expected registry baseline $nextVersion, got $($baseline.default.crtsys.baseline)."
+}
+if ($baseline.default.crtsys.'port-version' -ne 0) {
+  throw "A new upstream release must start at port revision zero."
 }
 if (@($versions.versions).Count -ne 2) {
   throw "Expected two registry versions, got $(@($versions.versions).Count)."

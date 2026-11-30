@@ -298,7 +298,8 @@ packets.reserve(64);
 ## 구현 참고 사항
 
 `ExAllocatePool2`가 커널 계약에 포함되는 `NTDDI_VERSION`을 선택한 대상은
-`ExAllocatePool2`와 `ExFreePool2`를 사용합니다.
+`ExAllocatePool2`로 할당하고 `ExFreePoolWithTag`로 해제합니다. Windows 10
+버전 2004 이상에서도 같은 방식으로 해제합니다.
 
 하위 호환 대상은 레거시 API로 표현할 수 있는 옵션에 한해
 `ExAllocatePoolWithTag`와 `ExFreePoolWithTag`를 사용합니다. 이 방식은 오래된
