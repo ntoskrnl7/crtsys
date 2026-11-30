@@ -25,6 +25,18 @@ CPMAddPackage(
   GIT_SUBMODULES "ls-qpack;msquic"
   GIT_SUBMODULES_RECURSE FALSE)
 
+# 14.52 diagnoses returns after __fastfail as unreachable, but older MSVC
+# still needs an explicit no-fallthrough hint for the WinUser refcount helpers.
+# Keep the fast-fail itself and /WX on all toolsets.
+set(_msquic_winuser_header "${msh3_SOURCE_DIR}/msquic/src/inc/quic_platform_winuser.h")
+file(READ "${_msquic_winuser_header}" _msquic_winuser_source)
+string(REGEX REPLACE
+  "(\n[ \t]+)(__fastfail\\(FAST_FAIL_INVALID_REFERENCE_COUNT\\);)(\n[ \t]+(return FALSE|__assume\\(0\\));)?"
+  "\\1\\2\\1__assume(0);" _msquic_winuser_fixed "${_msquic_winuser_source}")
+if(NOT _msquic_winuser_fixed STREQUAL _msquic_winuser_source)
+  file(WRITE "${_msquic_winuser_header}" "${_msquic_winuser_fixed}")
+endif()
+
 # The pinned msh3 C API does not expose MsQuic's peer-certificate callback.
 # Extend only this fetched acceptance dependency so a private test CA can be
 # validated without weakening trust or modifying a machine/browser store.

@@ -300,7 +300,8 @@ one IRQL does not grant permission to mutate it at another IRQL.
 ## Implementation Notes
 
 Targets that opt into an `NTDDI_VERSION` where `ExAllocatePool2` is part of the
-kernel contract use `ExAllocatePool2` / `ExFreePool2`.
+kernel contract use `ExAllocatePool2` and release the allocation with
+`ExFreePoolWithTag`, including on Windows 10 version 2004 and later.
 
 Downlevel targets use `ExAllocatePoolWithTag` / `ExFreePoolWithTag` for the
 options that the legacy API can represent. This preserves older-kernel load

@@ -122,21 +122,25 @@ message(STATUS
     "YOU ACCEPT THEIR TERMS: https://www.nuget.org/packages/${CRTSYS_WDK_NUGET_ID}/${CRTSYS_WDK_NUGET_VERSION}/License"
 )
 
+set(crtsys_patches disable-legacy-ucxxrt.patch)
+if(VERSION VERSION_EQUAL "0.1.42")
+    list(APPEND crtsys_patches downlevel-pool-free.patch)
+endif()
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO ntoskrnl7/crtsys
     REF "v${VERSION}"
     SHA512 704c877ff4422972bd31c47249548cb67319ea974c24a0e8cbb50b4ca39c69286920230325fd504a46a6b6f1a9d302d72407f9cee70e4f0223a480aa8bdf7c07
     HEAD_REF main
-    PATCHES
-        disable-legacy-ucxxrt.patch
+    PATCHES ${crtsys_patches}
 )
 
 vcpkg_from_github(
     OUT_SOURCE_PATH LDK_SOURCE_PATH
     REPO ntoskrnl7/Ldk
-    REF v0.7.25
-    SHA512 196680723a2a175f2eb084476f52823717e7525dea10a95da62ee28a46f4400db9c65320176e5ce8b646b12f50c4a3281a5dcad6a5726c64a5cded763b020f0f
+    REF v0.7.26
+    SHA512 c6840f094ea59d43d01878fb94b4a4c8e3eca6ebfb84e6f2ff8fde56e7e439f26891ddd1263e6e52a7ffbc8c40a1dfe82210f9403f3f69c9440215dc504444a7
 )
 
 vcpkg_from_github(

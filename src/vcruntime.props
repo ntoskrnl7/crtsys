@@ -154,10 +154,20 @@
   <ItemGroup>
     <ClCompile Include="$(VC_CRT_SourcePath.Split(%3B)[0])\vcruntime\app_appinit.cpp" />
     <ClCompile Include="$(VC_CRT_SourcePath.Split(%3B)[0])\vcruntime\argv_mode.cpp" />
-    <ClCompile Include="$(VC_CRT_SourcePath.Split(%3B)[0])\vcruntime\checkcfg.c">
+    <!-- MSVC 14.52 moved CFG support to C++. Keep exactly one vendor
+         implementation and let a missing source fail the build. -->
+    <ClCompile Include="$(VC_CRT_SourcePath.Split(%3B)[0])\vcruntime\checkcfg.cpp" Condition="Exists('$(VC_CRT_SourcePath.Split(%3B)[0])\vcruntime\checkcfg.cpp')">
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="$(VC_CRT_SourcePath.Split(%3B)[0])\vcruntime\checkcfg.c" Condition="!Exists('$(VC_CRT_SourcePath.Split(%3B)[0])\vcruntime\checkcfg.cpp')">
       <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="$(VC_CRT_SourcePath.Split(%3B)[0])\vcruntime\commit_mode.cpp" />
+    <!-- Newer STL objects (including ARM64 vector_algorithms) reference
+         the feature masks supplied by this VCRuntime translation unit. -->
+    <ClCompile Include="$(VC_CRT_SourcePath.Split(%3B)[0])\vcruntime\processor_features.c" Condition="Exists('$(VC_CRT_SourcePath.Split(%3B)[0])\vcruntime\processor_features.c')">
+      <CallingConvention>Cdecl</CallingConvention>
+    </ClCompile>
     <ClCompile Include="$(VC_CRT_SourcePath.Split(%3B)[0])\vcruntime\debugger_jmc.c" />
     <ClCompile Include="$(VC_CRT_SourcePath.Split(%3B)[0])\vcruntime\denormal_control.cpp" />
     <ClCompile Include="$(VC_CRT_SourcePath.Split(%3B)[0])\vcruntime\dll_dllmain.cpp" />

@@ -1,6 +1,12 @@
 #include <math.h>
 #include <stdint.h>
 
+// MSVC 14.52 recognizes these names as intrinsics. This translation unit
+// still supplies the callable CRT symbols, including for address-taking.
+#if defined(_MSC_VER) && _MSC_VER >= 1952
+#pragma function(copysign, copysignf)
+#endif
+
 _Check_return_ _ACRTIMP double __cdecl copysign(_In_ double number,
                                                 _In_ double sign) {
   union {
